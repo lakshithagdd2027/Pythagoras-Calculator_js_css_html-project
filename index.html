@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pythagoras Calculator</title>
+    <style>
+      /* මුළු පිටුවේම පොදු සැකසුම් */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: linear-gradient(135deg, #0f172a, #1e1b4b);
+        color: #f8fafc;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 40px 20px;
+      }
+
+      h1 {
+        color: #38bdf8;
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+        text-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        text-align: center;
+      }
+
+      p {
+        color: #94a3b8;
+        max-width: 600px;
+        text-align: center;
+        margin-bottom: 30px;
+        font-size: 1.1rem;
+        line-height: 1.6;
+      }
+
+      /* ත්‍රිකෝණයේ SVG කොටස */
+      .center {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 25px;
+        background: rgba(255, 255, 255, 0.03);
+        padding: 15px;
+        border-radius: 15px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .instructions {
+        max-width: 600px;
+        text-align: center;
+        color: #e2e8f0;
+        font-size: 1rem;
+        margin-bottom: 30px;
+        display: block;
+      }
+
+      /* ප්‍රධාන Calculator කාඩ්පත */
+      #solution-section {
+        background: rgba(30, 41, 59, 0.7);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 40px;
+        border-radius: 24px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 40px;
+        flex-wrap: wrap;
+        width: 100%;
+        max-width: 800px;
+      }
+
+      /* Form සහ Inputs */
+      form {
+        flex: 1;
+        min-width: 250px;
+      }
+
+      label {
+        font-size: 1.8rem;
+        font-weight: bold;
+        font-family: monospace;
+        color: #38bdf8;
+        display: inline-block;
+        width: 50px;
+        margin-bottom: 15px;
+      }
+
+      input[type="number"] {
+        width: calc(100% - 60px);
+        padding: 10px 16px;
+        font-size: 1.3rem;
+        background: rgba(15, 23, 42, 0.6);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        color: #fff;
+        outline: none;
+        transition: all 0.3s ease;
+        margin-bottom: 15px;
+      }
+
+      input[type="number"]:focus {
+        border-color: #38bdf8;
+        box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+      }
+
+      /* බොත්තම් (Buttons) */
+      #buttons {
+        display: flex;
+        gap: 15px;
+        margin-top: 15px;
+      }
+
+      button {
+        font-size: 1.2rem;
+        font-weight: 600;
+        padding: 12px 20px;
+        border-radius: 12px;
+        border: none;
+        cursor: pointer;
+        flex-grow: 1;
+        transition: all 0.2s ease;
+      }
+
+      button[onclick="calculate()"] {
+        background: linear-gradient(135deg, #38bdf8, #0284c7);
+        color: #fff;
+        box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
+      }
+
+      button[onclick="calculate()"]:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(56, 189, 248, 0.5);
+      }
+
+      button[type="reset"] {
+        background: rgba(255, 255, 255, 0.1);
+        color: #e2e8f0;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      button[type="reset"]:hover {
+        background: rgba(255, 255, 255, 0.2);
+        color: #fff;
+      }
+
+      button:active {
+        transform: translateY(1px);
+      }
+
+      /* පිළිතුරු පෙන්වන කොටස (Calculation Output) */
+      #calculation {
+        flex: 1.2;
+        min-width: 280px;
+        background: rgba(15, 23, 42, 0.4);
+        padding: 25px;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        font-size: 1.2rem;
+        line-height: 1.8;
+      }
+
+      #calculation b {
+        display: block;
+        text-align: center;
+        font-size: 1.5rem;
+        color: #f43f5e;
+        margin-bottom: 20px;
+        letter-spacing: 1px;
+      }
+
+      #solution {
+        color: #cbd5e1;
+        font-family: "Courier New", Courier, monospace;
+      }
+
+      /* අවසාන පිළිතුරේ ද්විත්ව ඉර */
+      .sol {
+        font-weight: bold;
+        color: #4ade80;
+        border-bottom: #4ade80 double 4px;
+        display: inline-block;
+        padding: 2px 4px;
+        margin-top: 5px;
+        font-size: 1.4rem;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h1>Pythagoras Calculator</h1>
+    <p>
+      This program calculates the hypotenuse or one of the sides of a right
+      triangle using the Pythagoras theorem.
+    </p>
+
+    <div class="center">
+      <svg width="200" height="200">
+        <polygon
+          points="10,10 10,190 190,190"
+          style="
+            fill: none;
+            stroke: #f43f5e;
+            stroke-width: 5;
+            fill-rule: evenodd;
+          "
+        />
+        <rect
+          x="10"
+          y="180"
+          width="10"
+          height="10"
+          style="stroke: #f43f5e; stroke-width: 3; fill: none"
+        />
+        <text
+          x="90"
+          y="180"
+          fill="#38bdf8"
+          font-size="1.8rem"
+          font-family:
+          monospace;
+          font-weight="bold"
+        >
+          a
+        </text>
+        <text
+          x="20"
+          y="110"
+          fill="#38bdf8"
+          font-size="1.8rem"
+          font-family:
+          monospace;
+          font-weight="bold"
+        >
+          b
+        </text>
+        <text
+          x="110"
+          y="95"
+          fill="#f43f5e"
+          font-size="1.8rem"
+          font-family:
+          monospace;
+          font-weight="bold"
+        >
+          c
+        </text>
+      </svg>
+    </div>
+
+    <b class="instructions">
+      Fill 2 known sides values and leave the third one empty. Click the
+      "Calculate" button to calculate the third side.
+    </b>
+
+    <div id="solution-section">
+      <form action="#" id="calcForm">
+        <label for="a">a =</label>
+        <input type="number" id="a" step="any" placeholder="?" />
+        <br />
+        <label for="b">b =</label>
+        <input type="number" id="b" step="any" placeholder="?" />
+        <br />
+        <label for="c">c =</label>
+        <input type="number" id="c" step="any" placeholder="?" />
+        <br />
+        <div id="buttons">
+          <button type="button" onclick="calculate()">Calculate</button>
+          <button type="reset" onclick="clearSolution()">Reset</button>
+        </div>
+      </form>
+      <div id="calculation">
+        <b> a<sup>2</sup> + b<sup>2</sup> = c<sup>2</sup> </b>
+        <div id="solution"></div>
+      </div>
+    </div>
+
+    <script>
+      function calculate() {
+        let a = document.getElementById("a").value;
+        let b = document.getElementById("b").value;
+        let c = document.getElementById("c").value;
+        const solution = document.getElementById("solution");
+
+        let valA = a !== "" ? parseFloat(a) : "";
+        let valB = b !== "" ? parseFloat(b) : "";
+        let valC = c !== "" ? parseFloat(c) : "";
+
+        if (a === "") {
+          if (b === "" || c === "") {
+            alert("Please fill at least two sides");
+            return;
+          }
+          solution.innerHTML = "Solving for: a <br>";
+          solution.innerHTML += "a = √(c<sup>2</sup> - b<sup>2</sup>)<br>";
+          solution.innerHTML +=
+            "a = √(" + valC + "<sup>2</sup> - " + valB + "<sup>2</sup>)<br>";
+          solution.innerHTML +=
+            "a = √(" + valC * valC + " - " + valB * valB + ")<br>";
+          solution.innerHTML +=
+            "a = √(" + (valC * valC - valB * valB) + ")<br>";
+          let ans = Math.sqrt(valC * valC - valB * valB);
+          solution.innerHTML +=
+            "a = <span class='sol'>" + ans.toFixed(2) + "</span><br>";
+        } else if (b === "") {
+          if (a === "" || c === "") {
+            alert("Please fill at least two sides");
+            return;
+          }
+          solution.innerHTML = "Solving for: b <br>";
+          solution.innerHTML += "b = √(c<sup>2</sup> - a<sup>2</sup>)<br>";
+          solution.innerHTML +=
+            "b = √(" + valC + "<sup>2</sup> - " + valA + "<sup>2</sup>)<br>";
+          solution.innerHTML +=
+            "b = √(" + valC * valC + " - " + valA * valA + ")<br>";
+          solution.innerHTML +=
+            "b = √(" + (valC * valC - valA * valA) + ")<br>";
+          let ans = Math.sqrt(valC * valC - valA * valA);
+          solution.innerHTML +=
+            "b = <span class='sol'>" + ans.toFixed(2) + "</span><br>";
+        } else if (c === "") {
+          if (a === "" || b === "") {
+            alert("Please fill at least two sides");
+            return;
+          }
+          solution.innerHTML = "Solving for: c <br>";
+          solution.innerHTML += "c = √(a<sup>2</sup> + b<sup>2</sup>)<br>";
+          solution.innerHTML +=
+            "c = √(" + valA + "<sup>2</sup> + " + valB + "<sup>2</sup>)<br>";
+          solution.innerHTML +=
+            "c = √(" + valA * valA + " + " + valB * valB + ")<br>";
+          solution.innerHTML +=
+            "c = √(" + (valA * valA + valB * valB) + ")<br>";
+          let ans = Math.sqrt(valA * valA + valB * valB);
+          solution.innerHTML +=
+            "c = <span class='sol'>" + ans.toFixed(2) + "</span><br>";
+        } else {
+          alert("Please leave one side empty to solve");
+        }
+      }
+
+      function clearSolution() {
+        document.getElementById("solution").innerHTML = "";
+      }
+    </script>
+  </body>
+</html>
